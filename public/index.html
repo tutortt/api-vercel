@@ -1,0 +1,311 @@
+<!--
+========================================
+PÁGINA PRINCIPAL - GESTIÓN DE USUARIOS (index.html)
+========================================
+
+Este archivo HTML define la interfaz de usuario para gestionar usuarios.
+
+CONCEPTOS CLAVE:
+- HTML: Lenguaje de marcado que estructura el contenido web
+- Elementos semánticos: Etiquetas que describen el propósito del contenido
+- Formularios: Permiten al usuario enviar datos al servidor
+- DOM: Document Object Model - estructura de elementos que JavaScript puede manipular
+-->
+
+<!DOCTYPE html>
+<!-- DOCTYPE le dice al navegador que use HTML5 -->
+
+<html lang="es">
+<!-- lang="es" especifica que el contenido está en español, útil para accesibilidad -->
+
+<head>
+    <!-- 
+    ========================================
+    SECCIÓN HEAD - METADATOS Y RECURSOS
+    ========================================
+    
+    El <head> contiene información SOBRE la página, no contenido visible.
+    Incluye metadatos, enlaces a CSS, JavaScript, etc.
+    -->
+    
+    <!-- Especifica la codificación de caracteres para mostrar acentos y símbolos correctamente -->
+    <meta charset="UTF-8">
+    
+    <!-- Hace que la página sea responsive (se adapte a móviles y tablets) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Título que aparece en la pestaña del navegador -->
+    <title>Gestión de Usuarios</title>
+    
+    <!-- SweetAlert2 - Librería para alertas bonitas y personalizables -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Enlaces a hojas de estilo CSS -->
+    <!-- styles.css: Estilos generales de la aplicación -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- products.css: Estilos específicos para la barra de navegación -->
+    <link rel="stylesheet" href="products.css">
+</head>
+
+<body>
+    <!-- 
+    ========================================
+    BARRA SUPERIOR DE NAVEGACIÓN
+    ========================================
+    
+    Esta sección muestra información del usuario actual y navegación
+    -->
+    
+    <!-- Contenedor principal de la barra superior -->
+    <div class="user-bar">
+        <!-- Perfil del usuario actual -->
+        <div class="user-profile">
+            <!-- Avatar del usuario (imagen circular) -->
+            <img id="userAvatar" src="https://img.freepik.com/vector-gratis/ilustracion-joven-sonriente_1308-174669.jpg?semt=ais_hybrid&w=740&q=80" alt="Avatar de usuario" class="user-avatar">
+            <!-- Nombre del usuario (se actualiza dinámicamente con JavaScript) -->
+            <span id="userName">Cargando...</span>
+        </div>
+        
+        <!-- Enlaces de navegación entre páginas -->
+        <div class="nav-links">
+            <!-- Enlace a la página actual (marcado como activo) -->
+            <a href="index.html" class="nav-link active">Usuarios</a>
+            <!-- Enlace a la página de productos -->
+            <a href="products.html" class="nav-link">Productos</a>
+        </div>
+    </div>
+
+    <!-- 
+    ========================================
+    CONTENEDOR PRINCIPAL
+    ========================================
+    
+    Contiene todo el contenido principal de la página
+    -->
+    <div class="container">
+        <!-- Título principal de la página -->
+        <h1>Gestión de Usuarios</h1>
+        
+        <!-- 
+        ========================================
+        FORMULARIO PARA CREAR/EDITAR USUARIOS
+        ========================================
+        
+        Este formulario permite tanto crear nuevos usuarios como editar existentes
+        -->
+        <div class="form-container">
+            <!-- Título del formulario (cambia dinámicamente: "Crear" o "Editar") -->
+            <h2 id="formTitle">Crear Nuevo Usuario</h2>
+            
+            <!-- 
+            FORMULARIO HTML
+            - id="userForm": Identificador único para JavaScript
+            - Los datos se envían mediante JavaScript, no submit tradicional
+            -->
+            <form id="userForm">
+                <!-- 
+                Campo oculto para almacenar el ID del usuario cuando se está editando
+                type="hidden": No visible para el usuario, pero accesible por JavaScript
+                -->
+                <input type="hidden" id="userId">
+                
+                <!-- Grupo de campo: Nombre -->
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <!-- 
+                    type="text": Campo de texto simple
+                    required: HTML5 valida que no esté vacío antes de enviar
+                    -->
+                    <input type="text" id="nombre" required>
+                </div>
+                
+                <!-- Grupo de campo: Email -->
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <!-- 
+                    type="email": HTML5 valida formato de email automáticamente
+                    Ejemplo: usuario@dominio.com
+                    -->
+                    <input type="email" id="email" required>
+                </div>
+                
+                <!-- Grupo de campo: Celular -->
+                <div class="form-group">
+                    <label for="celular">Celular:</label>
+                    <!-- 
+                    type="tel": Optimizado para números de teléfono
+                    En móviles muestra teclado numérico
+                    -->
+                    <input type="tel" id="celular" required>
+                </div>
+                
+                <!-- Grupo de campo: Avatar (opcional) -->
+                <div class="form-group">
+                    <label for="avatar">URL del Avatar:</label>
+                    <!-- 
+                    type="url": HTML5 valida formato de URL
+                    Sin required: Este campo es opcional
+                    -->
+                    <input type="url" id="avatar">
+                </div>
+                
+                <!-- Botones del formulario -->
+                <div class="form-buttons">
+                    <!-- 
+                    Botón principal para guardar
+                    type="submit": Activa el evento 'submit' del formulario
+                    -->
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    
+                    <!-- 
+                    Botón para cancelar edición
+                    type="button": No envía el formulario
+                    style="display: none": Oculto por defecto, se muestra solo al editar
+                    -->
+                    <button type="button" class="btn btn-secondary" id="cancelEdit" style="display: none;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 
+        ========================================
+        TABLA DE USUARIOS
+        ========================================
+        
+        Muestra todos los usuarios en formato tabular
+        -->
+        <div class="table-container">
+            <h2>Lista de Usuarios</h2>
+            
+            <!-- 
+            TABLA HTML
+            - Estructura semántica: thead (encabezados) y tbody (contenido)
+            - JavaScript llenará dinámicamente el tbody
+            -->
+            <table>
+                <!-- Encabezados de la tabla -->
+                <thead>
+                    <tr>
+                        <th>Avatar</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Celular</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                
+                <!-- 
+                Cuerpo de la tabla
+                id="userTable": JavaScript insertará aquí las filas de usuarios
+                -->
+                <tbody id="userTable">
+                    <!-- Los usuarios se cargarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 
+    ========================================
+    MODAL DE CONFIRMACIÓN
+    ========================================
+    
+    Ventana emergente para confirmar eliminación de usuarios
+    -->
+    <div id="confirmModal" class="modal">
+        <!-- Contenido del modal -->
+        <div class="modal-content">
+            <h3>Confirmar Eliminación</h3>
+            <p>¿Estás seguro de que deseas eliminar este usuario?</p>
+            
+            <!-- Botones del modal -->
+            <div class="modal-buttons">
+                <!-- Botón para confirmar eliminación -->
+                <button id="confirmDelete" class="btn btn-danger">Eliminar</button>
+                <!-- Botón para cancelar -->
+                <button id="cancelDelete" class="btn btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+    ========================================
+    SCRIPT JAVASCRIPT
+    ========================================
+    
+    Enlace al archivo JavaScript que maneja toda la interactividad
+    -->
+    <script src="script.js"></script>
+</body>
+</html>
+
+<!--
+========================================
+NOTAS:
+========================================
+
+1. ¿QUÉ ES HTML?
+   HTML (HyperText Markup Language) es el lenguaje que estructura las páginas web.
+   Define QUÉ contenido hay, no CÓMO se ve (eso es CSS) ni CÓMO se comporta (eso es JavaScript).
+
+2. ESTRUCTURA BÁSICA DE HTML:
+   - DOCTYPE: Versión de HTML
+   - html: Elemento raíz
+   - head: Metadatos (no visible)
+   - body: Contenido visible
+
+3. ELEMENTOS SEMÁNTICOS:
+   - <header>: Encabezado
+   - <nav>: Navegación
+   - <main>: Contenido principal
+   - <section>: Sección de contenido
+   - <article>: Contenido independiente
+   - <aside>: Contenido lateral
+   - <footer>: Pie de página
+
+4. FORMULARIOS HTML:
+   - <form>: Contenedor del formulario
+   - <input>: Campos de entrada
+   - <label>: Etiquetas descriptivas
+   - <button>: Botones de acción
+   - Tipos de input: text, email, tel, url, password, number, date, etc.
+
+5. ATRIBUTOS IMPORTANTES:
+   - id: Identificador único
+   - class: Clase CSS
+   - src: Fuente de imagen/script
+   - href: Enlace de destino
+   - alt: Texto alternativo para imágenes
+   - required: Campo obligatorio
+
+6. ACCESIBILIDAD:
+   - lang: Idioma del contenido
+   - alt: Descripción de imágenes
+   - label: Asocia etiquetas con campos
+   - Estructura semántica clara
+
+7. RESPONSIVE DESIGN:
+   - viewport meta tag: Adapta a dispositivos móviles
+   - CSS media queries: Estilos según tamaño de pantalla
+
+8. SEPARACIÓN DE RESPONSABILIDADES:
+   - HTML: Estructura y contenido
+   - CSS: Presentación y diseño
+   - JavaScript: Comportamiento e interactividad
+
+9. BUENAS PRÁCTICAS IMPLEMENTADAS:
+   ✅ Estructura semántica clara
+   ✅ Formularios accesibles con labels
+   ✅ IDs únicos para JavaScript
+   ✅ Validación HTML5 (required, tipos de input)
+   ✅ Comentarios explicativos
+   ✅ Separación de archivos (HTML, CSS, JS)
+
+10. FLUJO DE INTERACCIÓN:
+    1. Usuario carga la página → HTML se renderiza
+    2. CSS se aplica → Página se ve bonita
+    3. JavaScript se ejecuta → Página se vuelve interactiva
+    4. Usuario interactúa → JavaScript maneja eventos
+    5. JavaScript hace peticiones → API responde
+    6. JavaScript actualiza DOM → Usuario ve cambios
+-->
