@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import app from "./app/index.js";
+import app from "./api/index.js";
 
 dotenv.config();
 
