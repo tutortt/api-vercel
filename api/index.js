@@ -68,6 +68,8 @@ const __dirname = dirname(__filename);
 
 // express() crea una nueva aplicación Express
 // Esta aplicación manejará todas las peticiones HTTP
+=======
+
 const app = express();
 
 // ========================================
@@ -128,6 +130,15 @@ connectDB().catch(console.error);
 // ========================================
 // CONFIGURACIÓN DE RUTAS DE LA API
 // ========================================
+=======
+const MENSAJE = process.env.MENSAJE;
+app.get('/', (req, res) => {
+    res.send("Pagina principal");
+});
+app.get('/contacto', (req, res) => {
+    res.send("Pagina de contacto");
+});
+export default app;
 
 /**
  * MONTAJE DE ROUTERS

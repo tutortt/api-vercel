@@ -21,10 +21,8 @@
 // (desarrollo, producción, etc.) sin modificar el código
 import dotenv from "dotenv";
 
-// Importamos la configuración principal de nuestra aplicación desde api/index.js
-// Este archivo contiene toda la configuración de Express, rutas, middleware, etc.
+=======
 import app from "./api/index.js";
-
 // ========================================
 // CONFIGURACIÓN DE VARIABLES DE ENTORNO
 // ========================================
